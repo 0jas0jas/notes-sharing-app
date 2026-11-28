@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import {ArrowLeft, Download, Bookmark} from "lucide-react";
-import {useParams} from "next/navigation";
+import {ArrowLeft, Download, Bookmark, ThumbsUp, ThumbsDown, Eye, Trash2, ReceiptRussianRuble} from "lucide-react";
+import {useParams, useRouter} from "next/navigation";
 import {Suspense, useEffect, useState} from "react";
+import {DriveEmbed} from "@/components/drive-embed";
 
 type Resource = {
     id: number;
@@ -19,12 +20,21 @@ type Resource = {
         id: string;
         name: string;
     };
+    previewTitle: string | null;
+    previewImage: string | null;
+    likes: number;
+    dislikes: number;
+    views: number;
+    myVote: number
+    isMine: boolean;
+
 }
 
 function ResourceDetailsContent() {
 
     const {id} = useParams<{ id:string }>();
     const [resource, setResource] = useState<Resource | null>(null);
+    const router = useRouter();
 
     useEffect(() => {
         async function fetchResource() {
@@ -33,11 +43,64 @@ function ResourceDetailsContent() {
 
             if (response.ok) {
                 setResource(data.resource);
+
+                const viewResponse = await fetch(`/api/resources/${id}/view`, {
+                    method: "POST"
+                });
+
+                if (viewResponse.ok) {
+                    const viewData = await viewResponse.json();
+
+                    setResource(prev => prev ? {
+                        ...prev,
+                        views: viewData.views
+                    }: prev);
+                }
             }
         }
         fetchResource();
     }, [id]);
 
+    async function handleVote(value: number) {
+        if (!resource) return ;
+
+        const newVote = resource.myVote === value ? 0 : value;
+
+        const response = await fetch(`/api/resources/${id}/vote`, {
+            method:"POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ value:newVote })
+     });
+
+        if (response.ok) {
+            const data = await response.json();
+
+            setResource({
+                ...resource,
+                likes: data.likes,
+                dislikes: data.dislikes,
+                myVote: data.myVote
+            });
+        }    
+    }
+
+    async function handleDelete(){
+        if (!resource || !resource.isMine) return;
+
+        const confirmed = window.confirm ("Are you sure you want to delete this resource?");
+        if (!confirmed) return;
+
+        const response = await fetch(`/api/resources/${id}`, {
+            method:"DELETE"
+        });
+        if (response.ok) {
+            router.push("/dashboard");
+        }else {
+            alert("Failed to delete resource.");
+        }
+    }
     if (!resource) {
     return <p>Loading resource...</p>;
 }
@@ -52,8 +115,9 @@ const buttonLabels: Record<string, string> = {
     OTHER: "Open link",
 };
 
+
   return (
-    <main className="flex-1 p-8">
+    <main className="flex-1 p-8 min-w-0 p-4 sm:p-6 lg:p-8">
       <Link
         href="/dashboard"
         className="flex items-center gap-2 text-primary"
@@ -62,23 +126,58 @@ const buttonLabels: Record<string, string> = {
         Back to dashboard
       </Link>
 
-      <div className="flex items-start gap-4 mt-6">
+      <div className="flex flex-col sm:flex-row items-start gap-4 mt-6">
         <span className="inline-block bg-primary/10 text-primary font-bold px-4 py-1 rounded-lg">
         {resource.course.code}
         </span>
         <div>
-            <h1 className="text-4xl font-bold text-foreground">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-foreground break-words">
                 {resource.title}
             </h1>
 
             <p className="text-lg text-muted-foreground">
                 by {resource.uploader.name}
             </p>
+            <div className="flex flex-wrap items-center gap-4 mt-2 text-muted-foreground">
+                <div className="flex items-center gap-1">
+                    <Eye size={18} />
+                    {resource.views}
+                </div>
+                <button 
+                onClick={() => handleVote(1)}
+                className={`flex items-center gap-1 hover:text-primary ${
+                    resource.myVote === 1
+                    ? "text-primary font-semibold"
+                    : "text-muted-foreground"
+                }`}>
+
+                    <ThumbsUp size={18} 
+                    fill={resource.myVote === 1 ? "currentColor" : "none" }/>
+
+                    {resource.likes}
+                </button>
+
+                <button 
+                onClick={() => handleVote(-1)}
+                className={`flex items-center gap-1 hover:text-primary ${
+                    resource.myVote === -1
+                    ? "text-primary font-semibold"
+                    : "text-muted-foreground"
+                 }`}>
+
+                    <ThumbsDown size={18}
+                    fill={resource.myVote === -1 ? "currentColor" : "none" } />
+
+                    {resource.dislikes}
+                </button>
+
+            </div>
+
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-6 mt-8">
-        <div className="col-span-2">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+        <div className="min-w-0 lg:col-span-2">
             <div className="border border-border rounded-lg overflow-hidden">
                 <div className="bg-primary/10 px-4 py-3">
                 <h2 className="text-lg font-bold text-foreground">
@@ -86,16 +185,18 @@ const buttonLabels: Record<string, string> = {
                 </h2>
                 </div>
 
-                <div className="h-[500px] bg-muted flex items-center justify-center">
-                    <p className="text-muted-foreground">
-                        Document preview
-                    </p>
+                <div className="p-4">
+                    <DriveEmbed
+                    url={resource.url}
+                    previewTitle={resource.previewTitle}
+                    previewImage={resource.previewImage}
+                    />
                 </div>
             </div>
 
         </div>
 
-        <div className="col-span-1 border-l border-border pl-6">
+        <div className="min-w-0 lg:col-span-1 border-t lg:border-t-0 lg:border-l border-border pt-6 lg:pt-0 lg:pl-6">
             <div className="flex flex-col gap-4">
                 <a
                 href={resource.url}
@@ -128,6 +229,16 @@ const buttonLabels: Record<string, string> = {
                     <p className="text-muted-foreground">
                         {resource.course.code}
                     </p>
+
+                    {resource.isMine && (
+                        <button 
+                        onClick={handleDelete}
+                        className="flex items-center justify-center gap-2 border 
+                        border-destructive text-destructive rounded-lg py-3 px-3 mt-3 font-semibold">
+                            <Trash2 size={18} />
+                            Delete resource
+                        </button>
+                    )}
                 </div>
 
             </div>
