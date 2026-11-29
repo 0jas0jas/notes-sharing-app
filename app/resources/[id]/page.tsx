@@ -35,17 +35,26 @@ function ResourceDetailsContent() {
     const {id} = useParams<{ id:string }>();
     const [resource, setResource] = useState<Resource | null>(null);
     const router = useRouter();
+    const [error, setError] = useState<number | null>(null);
 
     useEffect(() => {
         async function fetchResource() {
-            const response = await fetch(`/api/resources/${id}`);
-            const data = await response.json();
+            setError(null);
+            setResource(null);
 
-            if (response.ok) {
+            try {
+                const response = await fetch(`/api/resources/${id}`);
+                
+                if(!response.ok) {
+                    setError(response.status);
+                    return;
+                }
+
+                const data = await response.json();
                 setResource(data.resource);
 
                 const viewResponse = await fetch(`/api/resources/${id}/view`, {
-                    method: "POST"
+                    method:"POST"
                 });
 
                 if (viewResponse.ok) {
@@ -54,13 +63,16 @@ function ResourceDetailsContent() {
                     setResource(prev => prev ? {
                         ...prev,
                         views: viewData.views
-                    }: prev);
+                    } : prev);
                 }
-            }
+            } catch {
+                    setError(500);
+                }
         }
         fetchResource();
     }, [id]);
 
+    
     async function handleVote(value: number) {
         if (!resource) return ;
 
@@ -101,9 +113,36 @@ function ResourceDetailsContent() {
             alert("Failed to delete resource.");
         }
     }
-    if (!resource) {
-    return <p>Loading resource...</p>;
+    
+    if (error !== null) {
+        const errorMessages: Record<number, string> = {
+            400: "Invalid resource request.",
+            404: "This page could not be found.",
+            500: "Something went wrong. Please try again later."
+    };
+    return (
+        <main className="flex-1 flex flex-col items-center justify-center gap-6 p-6">
+            <div className="flex items-center gap-4">
+                <h1 className="text-2xl font-bold">
+                    {error}
+                </h1>
+                <div className="h-10 border-l border-border" />
+                <p className="text-muted-foreground">
+                    {errorMessages[error] ?? "Unable to load resource."}
+                </p>
+            </div>
+
+            <Link
+            href="/dashboard"
+            className="flex items-center gap-2 text-primary hover:underline"
+            >
+                <ArrowLeft size={18} />
+                Back to dashboard
+            </Link>
+        </main>
+    );
 }
+
 
 const buttonLabels: Record<string, string> = {
     PDF: "Open PDF",
@@ -115,6 +154,9 @@ const buttonLabels: Record<string, string> = {
     OTHER: "Open link",
 };
 
+if (!resource) {
+    return <p>Loading resource...</p>;
+}
 
   return (
     <main className="flex-1 p-8 min-w-0 p-4 sm:p-6 lg:p-8">
@@ -143,33 +185,38 @@ const buttonLabels: Record<string, string> = {
                     <Eye size={18} />
                     {resource.views}
                 </div>
-                <button 
+                <button
                 onClick={() => handleVote(1)}
-                className={`flex items-center gap-1 hover:text-primary ${
-                    resource.myVote === 1
-                    ? "text-primary font-semibold"
-                    : "text-muted-foreground"
-                }`}>
-
-                    <ThumbsUp size={18} 
-                    fill={resource.myVote === 1 ? "currentColor" : "none" }/>
-
-                    {resource.likes}
-                </button>
+                aria-label="Like resource"
+                aria-pressed={resource.myVote === 1}
+                className={`flex items-center gap-2 px-3 py-2
+                    border rounded-lg cursor-pointer transition-colors
+                    hover:bg-primary/10 hover:border-primary hover:text-primary ${
+                        resource.myVote === 1
+                        ? "bg-primary/10 border-primary text-primary font-semibold"
+                        : "border-border text-muted-foreground"
+                        }`}>
+                            <ThumbsUp size={18}
+                            fill={resource.myVote === 1 ? "currentColor" : "none"}
+                            />
+                            {resource.likes}
+                            </button>
 
                 <button 
                 onClick={() => handleVote(-1)}
-                className={`flex items-center gap-1 hover:text-primary ${
-                    resource.myVote === -1
-                    ? "text-primary font-semibold"
-                    : "text-muted-foreground"
-                 }`}>
-
-                    <ThumbsDown size={18}
-                    fill={resource.myVote === -1 ? "currentColor" : "none" } />
-
-                    {resource.dislikes}
-                </button>
+                className={`flex items-center gap-2 px-3 py-2
+                    border rounded-lg cursor-pointer transition-colors
+                    hover:bg-primary/10 hover:border-primary hover:text-primary ${
+                        resource.myVote === -1
+                        ? "bg-primary/10 border-primary text-primary font-semibold"
+                        : "border-border text-muted-foreground"
+                        }`} >
+                            <ThumbsDown
+                            size={18}
+                            fill={resource.myVote === -1 ? "currentColor" : "none"}
+                            />
+                            {resource.dislikes}
+                        </button>
 
             </div>
 
