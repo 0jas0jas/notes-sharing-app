@@ -145,6 +145,12 @@ export default function DashboardPage() {
     );
   }
 
+  // Pass a course ID only when the dashboard is filtered to one course.
+  const shareHref =
+    selectedCourse === "all" || selectedCourse === "mine"
+      ? "/share"
+      : `/share?courseId=${encodeURIComponent(selectedCourse)}`;
+
   return (
     <main className="flex-1 p-8">
       <div className="flex items-center justify-between">
@@ -159,7 +165,7 @@ export default function DashboardPage() {
         </div>
 
         <NextLink
-        href="/share"
+        href={shareHref}
         className="bg-primary text-primary-foreground rounded-md px-6 py-3 flex items-center gap-2"
         >
           <Upload size={20} />
@@ -233,7 +239,7 @@ export default function DashboardPage() {
             <h2 className="text-3xl font-bold">No notes found</h2>
             <p className="mt-2">Be the first to share a note!</p>
             <NextLink
-            href="/share"
+            href={shareHref}
             className="inline-block mt-4 bg-primary text-primary-foreground rounded-md px-8 py-3">
             Upload note
             </NextLink>
