@@ -1,147 +1,158 @@
+"use client";
+
 import Link from "next/link";
-import {FileText} from "lucide-react";
+import { FileText } from "lucide-react";
+import placeholders from "./placeholders.json";
+import { useEffect, useState } from "react";
+
+type Placeholder = {
+  "course-code": string;
+  "resource-title": string;
+  description: {
+    section: string;
+    text: string;
+  }[];
+};
 
 export default function Home() {
+  const [placeholder, setPlaceholder] = useState<Placeholder | null>(null);
+
+  useEffect(() => {
+    const samples = placeholders["sample-texts"];
+
+    const randomPlaceholder =
+      samples[Math.floor(Math.random() * samples.length)];
+
+    setPlaceholder(randomPlaceholder);
+  }, []);
+
   return (
     <main className="flex-1 flex flex-col">
-      <section className="w-full max-w-7xl mx-auto px-6 lg:px-12 py-4 lg:py-6
-      grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12">
+      <section
+        className="w-full max-w-7xl mx-auto px-6 lg:px-12 py-4 lg:py-6
+      grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12"
+      >
         <div className="min-w-0">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-            Your courses. <br/>
+            Your courses. <br />
             Your shared notes.
           </h1>
 
-        <p className="text-base md:text-xl text-muted-foreground mt-6">
-          Find PDF notes for your courses, share your own, and learn with classmates.
-        </p>
+          <p className="text-base md:text-xl text-muted-foreground mt-6">
+            Find PDF notes for your courses, share your own, and learn with
+            classmates.
+          </p>
 
-        <div className="flex gap-4 mt-8">
-          <Link
-          href="/auth/sign-up"
-          className="bg-primary text-primary-foreground rounded-md px-8 py-3 text-center"
-          >
-            Create account
-          </Link>
+          <div className="flex gap-4 mt-8">
+            <Link
+              href="/auth/sign-up"
+              className="bg-primary text-primary-foreground rounded-md px-8 py-3 text-center"
+            >
+              Create account
+            </Link>
 
-          <Link
-          href="/auth/login"
-          className="border border-primary rounded-md px-8 py-3 text-center"
-          >
-            Log in
-          </Link>
-        </div>
-        <p className="text-muted-foreground mt-4">
-          An account is required to access course notes.
-        </p>
+            <Link
+              href="/auth/login"
+              className="border border-primary rounded-md px-8 py-3 text-center"
+            >
+              Log in
+            </Link>
+          </div>
+          <p className="text-muted-foreground mt-4">
+            An account is required to access course notes.
+          </p>
         </div>
 
         <div className="flex justify-center">
           <div className="w-full max-w-md bg-card border border-border rounded-lg shadow-xl p-8 mt-5">
+            {placeholder ? (
+              <>
+                <div className="flex items-center gap-3 mb-4">
+                  <FileText size={36} className="text-primary" />
+                  <span className="text-muted-foreground">Sample Note</span>
+                </div>
+                <h2 className="text-4xl font-bold">
+                  {placeholder["course-code"]}
+                </h2>
 
-            <div className="flex items-center gap-3 mb-4">
-              <FileText size={36} className="text-primary" />
-              <span className="text-muted-foreground">
-                Sample Note
-                </span>
-            </div>
-            <h2 className="text-4xl font-bold">
-              COMP 307
-            </h2>
+                <p className="text-xl text-muted-foreground mt-1">
+                  {placeholder["resource-title"]}
+                </p>
 
-            <p className="text-xl text-muted-foreground mt-1">
-              HTTP & HTML forms
-            </p>
+                <hr className="border-border my-4" />
 
-            <hr className="border-border my-4" />
+                {placeholder.description.map((item, index) => (
+                  <div key={item.section}>
+                    <h3 className="font-bold text-lg mb-2 mt-4">
+                      {item.section}
+                    </h3>
 
-            <h3 className="font-bold text-lg mb-2">
-              1. Form basics
-            </h3>
-
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              HTML forms allow users to submit information to a server.
-              Common elements include text inputs, checkboxes, and buttons.
-              </p>
-
-            <h3 className="font-bold text-lg mb-2 mt-2">
-              2. HTTP Methods
-            </h3>
-
-            <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-2">
-              <li>GET: Retrieve information from a server.</li>
-              <li>POST: Submit data to a server.</li>
-              <li>PUT: Update an existing resource.</li>
-              </ul>
-
+                    <p className="text-sm text-muted-foreground leading-relaxed">
+                      {item.text}
+                    </p>
+                  </div>
+                ))}
+              </>
+            ) : (
+              <div className="text-muted-foreground">
+                Loading sample note...
+              </div>
+            )}
+          </div>
         </div>
-        </div>
-        </section>
+      </section>
 
-        <section
-        className="grid grid-cols-1 lg:grid-cols-3 border-t border-border mt-6 py-8 gap-6 lg:gap-0">
-          <div className="flex items-start gap-5 px-2 lg:px-6 border-b lg:border-b-0 lg:border-r border-border pb-6 lg:pb-0">
-            <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
+      <section className="grid grid-cols-1 lg:grid-cols-3 border-t border-border mt-6 py-8 gap-6 lg:gap-0">
+        <div className="flex items-start gap-5 px-2 lg:px-6 border-b lg:border-b-0 lg:border-r border-border pb-6 lg:pb-0">
+          <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
             1
-            </span>
-
-            <div>
-              <h2 className="text-xl font-bold">
-                Create an account
-              </h2>
-              <p className="text-muted-foreground mt-2">
-                Sign up for a free CourseNotes account to get started.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-5 px-2 lg:px-6 border-b lg:border-b-0 lg:border-r border-border pb-6 lg:pb-0">
-            <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
-              2
-            </span>
-
-            <div>
-              <h2 className="text-xl font-bold">
-                Find or share notes
-              </h2>
-              <p className="text-muted-foreground mt-2">
-                Search by course or keyword, and upload your own notes.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-5 px-2 lg:px-6 border-r border-border">
-            <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
-            3
-            </span>
-
-            <div>
-              <h2 className="text-xl font-bold">
-                Follow and stay updated
-              </h2>
-              <p className="text-muted-foreground mt-2">
-                Follow your courses and easily discover new notes shared by classmates.
-              </p>
-            </div>
-          </div>
-
-
-
-        </section>
-
-        <footer className="mt-auto flex items-center gap-3 md:gap-6 border-t border-border py-6 px-4 lg:px-20">
-          <span className="ext-lg md:text-xl font-bold shrink-0">
-            CourseNotes
           </span>
-          <div className="h-6 border-l border-border shrink-0" />
-          <p className="text-sm md:text-base text-muted-foreground">
-            A shared note platform for university courses.
-          </p>
-        </footer>
 
+          <div>
+            <h2 className="text-xl font-bold">Create an account</h2>
+            <p className="text-muted-foreground mt-2">
+              Sign up for a free CourseNotes account to get started.
+            </p>
+          </div>
+        </div>
 
+        <div className="flex items-start gap-5 px-2 lg:px-6 border-b lg:border-b-0 lg:border-r border-border pb-6 lg:pb-0">
+          <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
+            2
+          </span>
 
+          <div>
+            <h2 className="text-xl font-bold">Find or share notes</h2>
+            <p className="text-muted-foreground mt-2">
+              Search by course or keyword, and upload your own notes.
+            </p>
+          </div>
+        </div>
 
+        <div className="flex items-start gap-5 px-2 lg:px-6 border-r border-border">
+          <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
+            3
+          </span>
+
+          <div>
+            <h2 className="text-xl font-bold">Follow and stay updated</h2>
+            <p className="text-muted-foreground mt-2">
+              Follow your courses and easily discover new notes shared by
+              classmates.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <footer className="mt-auto flex items-center gap-3 md:gap-6 border-t border-border py-6 px-4 lg:px-20">
+        <span className="ext-lg md:text-xl font-bold shrink-0">
+          CourseNotes
+        </span>
+        <div className="h-6 border-l border-border shrink-0" />
+        <p className="text-sm md:text-base text-muted-foreground">
+          A shared note platform for university courses.
+        </p>
+      </footer>
     </main>
   );
 }

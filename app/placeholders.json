@@ -1,0 +1,119 @@
+{
+  "number-of-samples": 9,
+  "sample-texts": [
+    {
+      "course-code": "COMP 307",
+      "resource-title": "HTTP & HTML forms",
+      "description": [
+        {
+          "section": "1. Form Basics",
+          "text": "HTML forms allow users to submit information to a server. Common elements include text inputs, checkboxes, and buttons."
+        },
+        {
+          "section": "2. HTTP Methods",
+          "text": "GET: Retrieve information from a server.\n POST: Submit data to a server.\nPUT: Update an existing resource."
+        }
+      ]
+    },
+    {
+      "course-code": "COMP 202",
+      "resource-title": "While/For Loops",
+      "description": [
+        {
+          "section": "While Loops",
+          "text": "A while loop will repeatedly execute the code within it as long as the condition given evaluates to true"
+        },
+        {
+          "section": "For loops",
+          "text": "A for loop will execute the code within it for a set number of times, determined by the values we give to it"
+        }
+      ]
+    },
+    {
+      "course-code": "MATH 240",
+      "resource-title": "Prime Numbers",
+      "description": [
+        {
+          "section": "Prime Number Theorerm",
+          "text": "The number of prime numbers up to n, is approximately equal to x/ln(x)"
+        }
+      ]
+    },
+    {
+      "course-code": "BIOL 200",
+      "resource-title": "RNA processing",
+      "description": [
+        {
+          "section": "RNA splicing",
+          "text": "RNA splicing is the process through which non-coding regions called introns are removed from pre-mRNA, while coding regions called exons are joined together"
+        }
+      ]
+    },
+    {
+      "course-code": "COMP 250",
+      "resource-title": "Sorting Algorithms",
+      "description": [
+        {
+          "section": "Quicksort",
+          "text": "A fast O(n log n) sorting algorithm that uses a pivot and the divide and conquer paradigm to efficiently sort an array"
+        },
+        {
+          "section": "Merge sort",
+          "text": "A fast O(n log n) sorting algorithm that divides the array into smaller sub arrays and sorts the sub arrays before merging them back together"
+        }
+      ]
+    },
+    {
+      "course-code": "EAST 230",
+      "resource-title": "Essential Chinese expressions",
+      "description": [
+        {
+          "section": "How to say \"ice cream\" ",
+          "text": "早上好中国, 现在我有冰淇淋! 我很喜欢冰淇淋!"
+        }
+      ]
+    },
+    {
+      "course-code": "COMS 210",
+      "resource-title": "Evolution of Media",
+      "description": [
+        {
+          "section": "Pre-20th century",
+          "text": "The media was often distributed on paper technology. The advent of the printing press allowed for the distribution of mass paper journals"
+        },
+        {
+          "section": "Post 20th century",
+          "text": "The advent of the radio marked the beginning of mass communication. Telelvision, the internet and smartphones later built on and exapnded the idea"
+        }
+      ]
+    },
+    {
+      "course-code": "COMP 206",
+      "resource-title": "Essentials of Linux",
+      "description": [
+        {
+          "section": "Basic commands",
+          "text": "ls, cd, mkdir, touch, sudo rm -fr /"
+        },
+        {
+          "section": "Why learn Linux",
+          "text": "Linux is used in over 90% of all servers worldwide. It is popular for its free open source nature, while giving users more control over their computers"
+        }
+      ]
+    },
+    {
+      "course-code": "ECON 208",
+      "resource-title": "Supply & Demand",
+      "description": [
+        {
+          "section": "Demand",
+          "text": "Demand refers to the quantity of a commodity a consumer are willing and able to purchase at various prices. It follows a graph that is inversely proportional to the price"
+        },
+        {
+          "section": "Supply",
+          "text": "Supply refers to the quantity of a commodity producers are willing and able to offer at different prices. It follows a graph that is directly proportional to the price"
+        }
+      ]
+    }
+  ]
+}
