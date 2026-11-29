@@ -1,31 +1,13 @@
 import Link from "next/link";
 import {FileText} from "lucide-react";
-import {createClient} from "@/lib/supabase/server";
-import {redirect} from "next/navigation";
-import {Suspense} from "react";
-
 
 export default function Home() {
   return (
-    <Suspense fallback={null}>
-      <LandingPage />
-    </Suspense>
-  );
-}
-
-async function LandingPage() {
-  const supabase = await createClient();
-
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (user) {
-    redirect("/dashboard");
-  }
-  return (
     <main className="flex-1 flex flex-col">
-      <section className="grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12">
-        <div className="px-4 lg:ml-20 lg:px-0">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mt-10 ">
+      <section className="w-full max-w-7xl mx-auto px-6 lg:px-12 py-12 lg:py-20 
+      grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12">
+        <div className="min-w-0">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
             Your courses. <br/>
             Your shared notes.
           </h1>
@@ -77,20 +59,20 @@ async function LandingPage() {
               1. Form basics
             </h3>
 
-            <div className="flex flex-col gap-2">
-              <div className="h-2 w-full bg-muted-foreground/25 rounded-sm" />
-              <div className="h-2 w-11/12 bg-muted-foreground/25 rounded-sm" />
-              <div className="h-2 w-1/2 bg-muted-foreground/25 rounded-sm" />
-            </div>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              HTML forms allow users to submit information to a server.
+              Common elements include text inputs, checkboxes, and buttons.
+              </p>
 
             <h3 className="font-bold text-lg mb-2 mt-2">
               2. HTTP Methods
             </h3>
 
-            <div className="flex flex-col gap-2">
-              <div className="h-2 w-full bg-muted-foreground/25 rounded-sm" />
-              <div className="h-2 w-11/12 bg-muted-foreground/25 rounded-sm" />
-            </div>
+            <ul className="list-disc pl-5 text-sm text-muted-foreground space-y-2">
+              <li>GET: Retrieve information from a server.</li>
+              <li>POST: Submit data to a server.</li>
+              <li>PUT: Update an existing resource.</li>
+              </ul>
 
         </div>
         </div>
@@ -147,12 +129,12 @@ async function LandingPage() {
 
         </section>
 
-        <footer className="flex items-center gap-6 border-t border-border py-6">
-          <span className="text-xl font-bold ml-20">
+        <footer className="mt-auto flex items-center gap-3 md:gap-6 border-t border-border py-6 px-4 lg:px-20">
+          <span className="ext-lg md:text-xl font-bold shrink-0">
             CourseNotes
           </span>
-          <div className="h-6 border-l border-border" />
-          <p className="text-muted-foreground">
+          <div className="h-6 border-l border-border shrink-0" />
+          <p className="text-sm md:text-base text-muted-foreground">
             A shared note platform for university courses.
           </p>
         </footer>
