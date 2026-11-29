@@ -40,7 +40,12 @@ async function NavContent() {
       <>
         <Logo href="/" />
         <div className="flex items-center gap-2">
-          <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+          <Button
+            asChild
+            variant="ghost"
+            size="sm"
+            className="hidden sm:inline-flex"
+          >
             {/* #7 should give the landing page section id="how-it-works" */}
             <Link href="/#how-it-works">How it works</Link>
           </Button>
@@ -66,7 +71,7 @@ async function NavContent() {
 
   return (
     <>
-      <Logo href="/dashboard" />
+      <Logo href="/" />
       <div className="flex items-center gap-1 sm:gap-2">
         <Button asChild variant="ghost" size="sm">
           <Link href="/dashboard">Dashboard</Link>
