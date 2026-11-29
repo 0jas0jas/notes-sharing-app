@@ -4,7 +4,7 @@ import {FileText} from "lucide-react";
 export default function Home() {
   return (
     <main className="flex-1 flex flex-col">
-      <section className="w-full max-w-7xl mx-auto px-6 lg:px-12 py-12 lg:py-20 
+      <section className="w-full max-w-7xl mx-auto px-6 lg:px-12 py-4 lg:py-6
       grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12">
         <div className="min-w-0">
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
@@ -79,7 +79,7 @@ export default function Home() {
         </section>
 
         <section
-        className="grid grid-cols-1 lg:grid-cols-3 border-t border-border mt-12 py-8 gap-6 lg:gap-0">
+        className="grid grid-cols-1 lg:grid-cols-3 border-t border-border mt-6 py-8 gap-6 lg:gap-0">
           <div className="flex items-start gap-5 px-2 lg:px-6 border-b lg:border-b-0 lg:border-r border-border pb-6 lg:pb-0">
             <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
             1
