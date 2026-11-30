@@ -29,16 +29,16 @@ export default function Home() {
   return (
     <main className="flex-1 flex flex-col">
       <section
-        className="w-full max-w-7xl mx-auto px-6 lg:px-12 py-4 lg:py-6
+        className="flex-1 w-full max-w-7xl 2xl:max-w-[1600px] mx-auto px-6 lg:px-12 py-4 lg:py-6
       grid grid-cols-1 lg:grid-cols-2 items-center gap-8 lg:gap-12"
       >
         <div className="min-w-0">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl 2xl:text-7xl font-bold leading-tight">
             Your courses. <br />
             Your shared notes.
           </h1>
 
-          <p className="text-base md:text-xl text-muted-foreground mt-6">
+          <p className="text-base md:text-xl 2xl:text-2xl text-muted-foreground mt-6">
             Find PDF notes for your courses, share your own, and learn with
             classmates.
           </p>
@@ -46,14 +46,14 @@ export default function Home() {
           <div className="flex gap-4 mt-8">
             <Link
               href="/auth/sign-up"
-              className="bg-primary text-primary-foreground rounded-md px-8 py-3 text-center"
+              className="bg-primary text-primary-foreground rounded-md px-4 sm:px-8 py-3 text-center whitespace-nowrap"
             >
               Create account
             </Link>
 
             <Link
               href="/auth/login"
-              className="border border-primary rounded-md px-8 py-3 text-center"
+              className="border border-primary rounded-md px-4 sm:px-8 py-3 text-center whitespace-nowrap"
             >
               Log in
             </Link>
@@ -64,18 +64,18 @@ export default function Home() {
         </div>
 
         <div className="flex justify-center">
-          <div className="w-full max-w-md bg-card border border-border rounded-lg shadow-xl p-8 mt-5">
+          <div className="w-full max-w-md 2xl:max-w-2xl bg-card border border-border rounded-lg shadow-xl p-8 2xl:p-16">
             {placeholder ? (
               <>
                 <div className="flex items-center gap-3 mb-4">
-                  <FileText size={36} className="text-primary" />
-                  <span className="text-muted-foreground">Sample Note</span>
+                  <FileText className="w-9 h-9 2xl:w-12 2xl:h-12 text-primary" />
+                  <span className="2xl:text-lg text-muted-foreground">Sample Note</span>
                 </div>
-                <h2 className="text-4xl font-bold">
+                <h2 className="text-4xl 2xl:text-6xl font-bold">
                   {placeholder["course-code"]}
                 </h2>
 
-                <p className="text-xl text-muted-foreground mt-1">
+                <p className="text-xl 2xl:text-3xl text-muted-foreground mt-1">
                   {placeholder["resource-title"]}
                 </p>
 
@@ -83,11 +83,11 @@ export default function Home() {
 
                 {placeholder.description.map((item, index) => (
                   <div key={item.section}>
-                    <h3 className="font-bold text-lg mb-2 mt-4">
+                    <h3 className="font-bold text-lg 2xl:text-2xl mb-2 mt-4">
                       {item.section}
                     </h3>
 
-                    <p className="text-sm text-muted-foreground leading-relaxed">
+                    <p className="text-sm 2xl:text-lg text-muted-foreground leading-relaxed">
                       {item.text}
                     </p>
                   </div>
@@ -129,7 +129,7 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="flex items-start gap-5 px-2 lg:px-6 border-r border-border">
+        <div className="flex items-start gap-5 px-2 lg:px-6">
           <span className="flex items-center justify-center w-12 h-12 shrink-0 rounded-full bg-primary/20 text-primary text-xl font-bold">
             3
           </span>
@@ -145,7 +145,7 @@ export default function Home() {
       </section>
 
       <footer className="mt-auto flex items-center gap-3 md:gap-6 border-t border-border py-6 px-4 lg:px-20">
-        <span className="ext-lg md:text-xl font-bold shrink-0">
+        <span className="text-lg md:text-xl font-bold shrink-0">
           CourseNotes
         </span>
         <div className="h-6 border-l border-border shrink-0" />
