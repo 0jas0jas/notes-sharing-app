@@ -3,7 +3,6 @@
 import {
   Upload,
   FileText,
-  Bookmark,
   Heart,
   Eye,
   Link,
@@ -61,7 +60,6 @@ function FileIcon({ fileType }: { fileType: string }) {
 export default function DashboardPage() {
   const [selectedCourse, setSelectedCourse] = useState("all");
   const [courses, setCourses] = useState<Course[]>([]);
-  const [bookmarked, setBookmarked] = useState<number[]>([]);
   const [notes, setNotes] = useState<Resource[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [search, setSearch] = useState("");
@@ -98,14 +96,6 @@ export default function DashboardPage() {
     }
     fetchResources();
   }, [sort]);
-
-  function toggleBookmark(id: number) {
-    if (bookmarked.includes(id)) {
-      setBookmarked(bookmarked.filter((item) => item !== id));
-    } else {
-      setBookmarked([...bookmarked, id]);
-    }
-  }
 
   const filteredNotes = notes.filter((note) => {
     const matchCourse =
@@ -152,10 +142,10 @@ export default function DashboardPage() {
       : `/share?courseId=${encodeURIComponent(selectedCourse)}`;
 
   return (
-    <main className="flex-1 p-8">
-      <div className="flex items-center justify-between">
+    <main className="flex-1 min-w-0 p-4 md:p-8">
+      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-4xl font-bold">
+          <h1 className="text-3xl md:text-4xl font-bold">
             Course notes
           </h1>
 
@@ -165,39 +155,41 @@ export default function DashboardPage() {
         </div>
 
         <NextLink
-        href={shareHref}
-        className="bg-primary text-primary-foreground rounded-md px-6 py-3 flex items-center gap-2"
+          href={shareHref}
+          className="bg-primary text-primary-foreground rounded-md px-6 py-3 flex items-center gap-2"
         >
           <Upload size={20} />
           Upload note
         </NextLink>
       </div>
-      <div className="mt-8 flex items-center gap-4">
-        <select
-          id="course"
-          value={selectedCourse}
-          onChange={(e) => setSelectedCourse(e.target.value)}
-          className="rounded-md border border-border bg-card p-3 w-1/4"
+      <div className="mt-8 flex flex-col lg:flex-row items-stretch lg:items-center gap-4">
+        <div className="flex items-center gap-3 w-full lg:w-auto lg:flex-none">
+          <select
+            id="course"
+            value={selectedCourse}
+            onChange={(e) => setSelectedCourse(e.target.value)}
+            className="rounded-md border border-border bg-card p-3 flex-1 min-w-0 lg:w-64"
           >
             <option value="all">All courses</option>
             <option value="mine">My courses</option>
             {courses.map((course) => (
-            <option key={course.id} value={course.id}>
-              {course.code}
-            </option>
-          ))}
+              <option key={course.id} value={course.id}>
+                {course.code}
+              </option>
+            ))}
           </select>
           {selectedCourse !== "all" && selectedCourse !== "mine" && (
             <button
-            onClick={() => toggleFollow(Number(selectedCourse))}
-            className="bg-primary text-primary-foreground rounded-md px-6 py-3"
+              onClick={() => toggleFollow(Number(selectedCourse))}
+              className="bg-primary text-primary-foreground rounded-md px-6 py-3"
             >
               {following.includes(Number(selectedCourse)) ? "Unfollow" : "Follow"}
             </button>
 
           )}
+        </div>
 
-          <input
+        <input
           id="search"
           placeholder="Search by title or topic"
           value={search}
@@ -207,118 +199,176 @@ export default function DashboardPage() {
               setSubmittedSearch(search);
             }
           }}
-          className="rounded-md border border-border bg-card p-3 flex-1"
-          />
+          className="rounded-md border border-border bg-card p-3 w-full lg:flex-1 min-w-0"
+        />
 
-          <button
+        <button
           onClick={() => setSubmittedSearch(search)}
-          className="bg-primary text-primary-foreground rounded-md px-12 py-3 font-medium"
-          >
-            Search
+          className="bg-primary text-primary-foreground rounded-md px-6 lg:px-12 py-3 font-medium"
+        >
+          Search
+        </button>
+
+        {(search || submittedSearch) && (
+          <button
+            onClick={() => {
+              setSearch("");
+              setSubmittedSearch("");
+            }}
+            className="border border-border text-primary rounded-md px-6 py-3">
+            Clear
           </button>
-        </div>
-        <hr className="mt-6 border-border border-t-2" />
-        <div className="mt-4 flex justify-end items-center gap-3">
-          <label htmlFor="sort">Sort by:</label>
-          <select
+        )}
+
+      </div>
+      <hr className="mt-6 border-border border-t-2" />
+      <div className="mt-4 flex justify-end items-center gap-3">
+        <label htmlFor="sort">Sort by:</label>
+        <select
           id="sort"
           value={sort}
           onChange={(e) => setSort(e.target.value as Sort)}
-          className="rounded-md border border-border bg-card p-3 w-1/6"
-          >
-            <option value="recent">Most recent</option>
-            <option value="likes">Most liked</option>
-            <option value="views">Most viewed</option>
-          </select>
-        </div>
+          className="rounded-md border border-border bg-card p-3 w-40 lg:w-1/6"
+        >
+          <option value="recent">Most recent</option>
+          <option value="likes">Most liked</option>
+          <option value="views">Most viewed</option>
+        </select>
+      </div>
 
-        {!loaded ? (
-          <p className="mt-20 text-center text-muted-foreground">Loading notes...</p>
-          ) : notes.length === 0 ? (
-          <div className="mt-20 text-center">
-            <h2 className="text-3xl font-bold">No notes found</h2>
-            <p className="mt-2">Be the first to share a note!</p>
-            <NextLink
+      {!loaded ? (
+        <p className="mt-20 text-center text-muted-foreground">Loading notes...</p>
+      ) : notes.length === 0 ? (
+        <div className="mt-12 md:mt-20 text-center">
+          <h2 className="text-2xl md:text-3xl font-bold">No notes found</h2>
+          <p className="mt-2">Be the first to share a note!</p>
+          <NextLink
             href={shareHref}
             className="inline-block mt-4 bg-primary text-primary-foreground rounded-md px-8 py-3">
             Upload note
-            </NextLink>
-          </div>
-          ) : filteredNotes.length === 0 ? (
-          <div className="mt-20 text-center">
-            <h2 className="text-3xl font-bold">No notes found</h2>
-            <p className="mt-2">Try a different keyword or clear your filters</p>
-            <button
+          </NextLink>
+        </div>
+      ) : filteredNotes.length === 0 ? (
+        <div className="mt-12 md:mt-20 text-center">
+          <h2 className="text-2xl md:text-3xl font-bold">No notes found</h2>
+          <p className="mt-2">Try a different keyword or clear your filters</p>
+          <button
             onClick={clearFilters}
             className="mt-4 bg-primary text-primary-foreground rounded-md px-8 py-3">
-              Clear filters
-            </button>
-          </div>
-          ) : (
-          <table
-          className="w-full mt-6 border-separate border-spacing-0">
-            <thead className="bg-primary/20 text-left text-primary">
-            <tr>
-              <th className="p-3 rounded-l-xl">File</th>
-              <th>Course</th>
-              <th>Note title</th>
-              <th>Author</th>
-              <th> </th>
-              <th className="text-center">Likes</th>
-              <th className="text-center">Views</th>
-              <th className="rounded-r-xl"> </th>
-            </tr>
-            </thead>
-            <tbody>
+            Clear filters
+          </button>
+        </div>
+      ) : (
+        <>
+            <div className="lg:hidden mt-6 space-y-4">
               {filteredNotes.map((note) => (
-                <tr key={note.id}>
+                <div
+                  key={note.id}
+                  className="bg-card border border-border rounded-lg p-4"
+                >
+                  <div className="flex items-start gap-4">
+                    <div className="shrink-0">
+                      <FileIcon fileType={note.fileType} />
+                    </div>
 
-              <td className="p-8 border-b border-border">
-                <FileIcon fileType={note.fileType} />
-              </td>
-              <td className="font-bold border-b border-border">
-                {note.course.code}
-                </td>
-              <td className="border-b border-border">
-                <span className="font-bold ">{note.title}</span><br/>
-              {note.fileType}
-              </td>
-              <td className="border-b border-border">
-                {note.uploader.name}
-              </td>
-              <td className="border-b border-border text-center">
-                <button
-                onClick={() => toggleBookmark(note.id)}
-                className="flex items-center justify-center"
-                  >
-                  <Bookmark
-                  size={28}
-                  className={bookmarked.includes(note.id) ? "text-primary fill-current" : "text-primary"}
-                  />
-                  </button>
-              </td>
-              <td className="border-b border-border">
-                <div className="flex items-center justify-center gap-2">
-                  <Heart size={28} className="text-primary" />
-                  {note.likes}
+                    <div className="flex-1 min-w-0">
+                      <p className="text-primary font-semibold">
+                        {note.course.code}
+                      </p>
+
+                      <h3 className="font-bold text-lg break-words">
+                        {note.title}
+                      </h3>
+
+                      <p className="text-sm text-muted-foreground">
+                        {note.fileType} · {note.uploader.name}
+                      </p>
+                    </div>
+                  </div>
+
+                  <hr className="border-border my-4" />
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-4">
+                      <div className="flex items-center gap-2">
+                        <Heart size={20} className="text-primary" />
+                        {note.likes}
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Eye size={20} className="text-primary" />
+                        {note.views}
+                      </div>
+                    </div>
+
+                    <NextLink
+                      href={`/resources/${note.id}`}
+                      className="bg-primary/20 text-primary font-bold rounded-md px-4 py-2 whitespace-nowrap"
+                    >
+                      View Note
+                    </NextLink>
+                  </div>
                 </div>
-              </td>
-              <td className="border-b border-border">
-                <div className="flex items-center justify-center gap-2">
-                  <Eye size={28} className="text-primary" />
-                  {note.views}
-                </div>
-              </td>
-              <td className="border-b border-border text-center">
-                <button className="bg-primary/20 text-primary font-bold rounded-md px-6 py-3">
-                  View note
-                </button>
-              </td>
-              </tr>
               ))}
-            </tbody>
+            </div>
+            <div className="hidden lg:block w-full mt-6">
+            <table
+              className="w-full border-separate border-spacing-0">
+              <thead className="bg-primary/20 text-left text-primary">
+                <tr>
+                  <th className="p-3 rounded-l-xl">File</th>
+                  <th>Course</th>
+                  <th>Note title</th>
+                  <th>Author</th>
+                  <th className="text-center">Likes</th>
+                  <th className="text-center">Views</th>
+                  <th className="rounded-r-xl"> </th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredNotes.map((note) => (
+                  <tr key={note.id}>
+
+                    <td className="p-8 border-b border-border">
+                      <FileIcon fileType={note.fileType} />
+                    </td>
+                    <td className="font-bold border-b border-border">
+                      {note.course.code}
+                    </td>
+                    <td className="border-b border-border">
+                      <span className="font-bold ">{note.title}</span><br />
+                      {note.fileType}
+                    </td>
+                    <td className="border-b border-border">
+                      {note.uploader.name}
+                    </td>
+                    <td className="border-b border-border">
+                      <div className="flex items-center justify-center gap-2">
+                        <Heart size={28} className="text-primary" />
+                        {note.likes}
+                      </div>
+                    </td>
+                    <td className="border-b border-border">
+                      <div className="flex items-center justify-center gap-2">
+                        <Eye size={28} className="text-primary" />
+                        {note.views}
+                      </div>
+                    </td>
+                    <td className="border-b border-border text-center">
+                      <NextLink
+                        href={`/resources/${note.id}`}
+                        className="inline-block bg-primary/20 text-primary font-bold rounded-md px-6 py-3"
+                      >
+                        View Note
+                      </NextLink>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
-          )}
+          </div>
+        </>
+      )}
 
 
     </main>
