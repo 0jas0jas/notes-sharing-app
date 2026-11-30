@@ -69,9 +69,11 @@ export default function Home() {
               <>
                 <div className="flex items-center gap-3 mb-4">
                   <FileText className="w-9 h-9 2xl:w-12 2xl:h-12 text-primary" />
-                  <span className="2xl:text-lg text-muted-foreground">Sample Note</span>
+                  <span className="2xl:text-lg text-muted-foreground">
+                    Sample Note
+                  </span>
                 </div>
-                <h2 className="text-4xl 2xl:text-6xl font-bold">
+                <h2 className="text-4xl 2xl:text-3xl font-bold">
                   {placeholder["course-code"]}
                 </h2>
 
@@ -87,7 +89,7 @@ export default function Home() {
                       {item.section}
                     </h3>
 
-                    <p className="text-sm 2xl:text-lg text-muted-foreground leading-relaxed">
+                    <p className="whitespace-pre-line text-sm 2xl:text-lg text-muted-foreground leading-relaxed">
                       {item.text}
                     </p>
                   </div>
