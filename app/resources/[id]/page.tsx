@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {ArrowLeft, Download, Bookmark, ThumbsUp, ThumbsDown, Eye, Trash2, ReceiptRussianRuble} from "lucide-react";
+import {ArrowLeft, Download, ThumbsUp, ThumbsDown, Eye, Trash2, ReceiptRussianRuble} from "lucide-react";
 import {useParams, useRouter} from "next/navigation";
 import {Suspense, useEffect, useState} from "react";
 import {DriveEmbed} from "@/components/drive-embed";
@@ -253,11 +253,6 @@ if (!resource) {
                 <Download size={24} />
                 {buttonLabels[resource.fileType] ?? "Open link"}
                 </a>
-                <button className="w-full border border-border flex items-center justify-center gap-2 
-                bg-primary/30 text-primary rounded-lg py-3 font-semibold">
-                    <Bookmark size={24} />
-                    Save
-                </button>
                 <div className="border-t border-border mt-2 pt-2">
                     <h2 className="text-xl font-bold text-foreground">
                         About this note
