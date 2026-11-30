@@ -1,3 +1,6 @@
+// Author: Grace Liu
+// 261239284
+
 import {getDriveUrl} from "@/lib/drive";
 import { ExternalLink } from "lucide-react";
 

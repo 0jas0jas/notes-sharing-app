@@ -1,3 +1,6 @@
+// Author: Grace Liu
+// 261239284
+
 export function getDriveUrl(url: string): string | null {
     try {
         const parsedUrl = new URL(url);
