@@ -65,19 +65,27 @@ export default function DashboardPage() {
   const [search, setSearch] = useState("");
   const [submittedSearch, setSubmittedSearch] = useState("");
   const [sort, setSort] = useState<Sort>("recent");
+  // True when the last resources fetch failed, so we don't show "No notes found" by mistake
+  const [loadFailed, setLoadFailed] = useState(false);
+  // Bumping this refetches resources (used by the Retry button)
+  const [reloadKey, setReloadKey] = useState(0);
+  // Short message for course list / follow failures, shown under the filters
+  const [notice, setNotice] = useState<string | null>(null);
 
   // Courses come with a "following" flag, so the followed list is derived from them
   const following = courses.filter((course) => course.following).map((course) => course.id);
 
   useEffect(() => {
     async function fetchCourses() {
-      const response = await fetch("/api/courses");
-      if (!response.ok) {
-        console.error("Could not load courses:", response.status);
-        return;
+      try {
+        const response = await fetch("/api/courses");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data: { courses: Course[] } = await response.json();
+        setCourses(data.courses);
+      } catch (err) {
+        console.error("Could not load courses:", err);
+        setNotice("Couldn't load the course list. Refresh the page to try again.");
       }
-      const data: { courses: Course[] } = await response.json();
-      setCourses(data.courses);
     }
     fetchCourses();
   }, []);
@@ -85,17 +93,26 @@ export default function DashboardPage() {
   // Refetch whenever the sort changes, the API does the sorting
   useEffect(() => {
     async function fetchResources() {
-      const response = await fetch(`/api/resources?sort=${sort}`);
-      if (!response.ok) {
-        console.error("Could not load resources:", response.status);
-      } else {
+      try {
+        const response = await fetch(`/api/resources?sort=${sort}`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data: { resources: Resource[] } = await response.json();
         setNotes(data.resources);
+        setLoadFailed(false);
+      } catch (err) {
+        console.error("Could not load resources:", err);
+        setLoadFailed(true);
+      } finally {
+        setLoaded(true);
       }
-      setLoaded(true);
     }
     fetchResources();
-  }, [sort]);
+  }, [sort, reloadKey]);
+
+  function retryLoad() {
+    setLoaded(false);
+    setReloadKey((key) => key + 1);
+  }
 
   const filteredNotes = notes.filter((note) => {
     const matchCourse =
@@ -118,21 +135,24 @@ export default function DashboardPage() {
   // Saves the follow through /api/enrollments, then updates the course list
   async function toggleFollow(id: number) {
     const isFollowing = following.includes(id);
-    const response = await fetch("/api/enrollments", {
-      method: isFollowing ? "DELETE" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ courseId: id }),
-    });
-    if (!response.ok) {
-      console.error("Could not update follow:", response.status);
-      return;
+    try {
+      const response = await fetch("/api/enrollments", {
+        method: isFollowing ? "DELETE" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ courseId: id }),
+      });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data: { courseId: number; following: boolean } = await response.json();
+      setCourses((current) =>
+        current.map((course) =>
+          course.id === data.courseId ? { ...course, following: data.following } : course,
+        ),
+      );
+      setNotice(null);
+    } catch (err) {
+      console.error("Could not update follow:", err);
+      setNotice(`Couldn't ${isFollowing ? "unfollow" : "follow"} that course. Please try again.`);
     }
-    const data: { courseId: number; following: boolean } = await response.json();
-    setCourses((current) =>
-      current.map((course) =>
-        course.id === data.courseId ? { ...course, following: data.following } : course,
-      ),
-    );
   }
 
   // Pass a course ID only when the dashboard is filtered to one course.
@@ -221,6 +241,11 @@ export default function DashboardPage() {
         )}
 
       </div>
+      {notice && (
+        <p role="alert" className="mt-3 text-sm text-destructive">
+          {notice}
+        </p>
+      )}
       <hr className="mt-6 border-border border-t-2" />
       <div className="mt-4 flex justify-end items-center gap-3">
         <label htmlFor="sort">Sort by:</label>
@@ -238,6 +263,16 @@ export default function DashboardPage() {
 
       {!loaded ? (
         <p className="mt-20 text-center text-muted-foreground">Loading notes...</p>
+      ) : loadFailed ? (
+        <div role="alert" className="mt-12 md:mt-20 text-center">
+          <h2 className="text-2xl md:text-3xl font-bold">Couldn&apos;t load notes</h2>
+          <p className="mt-2">Check your connection and try again.</p>
+          <button
+            onClick={retryLoad}
+            className="mt-4 bg-primary text-primary-foreground rounded-md px-8 py-3">
+            Retry
+          </button>
+        </div>
       ) : notes.length === 0 ? (
         <div className="mt-12 md:mt-20 text-center">
           <h2 className="text-2xl md:text-3xl font-bold">No notes found</h2>
