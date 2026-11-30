@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
 import { LogoutButton } from "@/components/logout-button";
 import { ThemeSwitcher } from "@/components/theme-switcher";
+import { MobileNavMenu } from "@/components/mobile-nav-menu";
 
 // Shared header shown on every page (rendered once in app/layout.tsx).
 // Logged in:  logo → Dashboard, Share, display name, Log out
@@ -40,22 +41,23 @@ async function NavContent() {
       <>
         <Logo href="/" />
         <div className="flex items-center gap-2">
-          <Button
-            asChild
-            variant="ghost"
-            size="sm"
-            className="hidden sm:inline-flex"
-          >
-            {/* #7 should give the landing page section id="how-it-works" */}
-            <Link href="/#how-it-works">How it works</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/auth/login">Log in</Link>
-          </Button>
-          <Button asChild size="sm">
-            <Link href="/auth/sign-up">Create account</Link>
-          </Button>
+          <div className="hidden sm:flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              {/* #7 should give the landing page section id="how-it-works" */}
+              <Link href="/#how-it-works">How it works</Link>
+            </Button>
+            <Button asChild variant="outline" size="sm">
+              <Link href="/auth/login">Log in</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/auth/sign-up">Create account</Link>
+            </Button>
+          </div>
           <ThemeSwitcher />
+          {/* Phones get a menu instead of the inline links (#21) */}
+          <div className="sm:hidden">
+            <MobileNavMenu name={null} />
+          </div>
         </div>
       </>
     );
@@ -73,17 +75,23 @@ async function NavContent() {
     <>
       <Logo href="/" />
       <div className="flex items-center gap-1 sm:gap-2">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/dashboard">Dashboard</Link>
-        </Button>
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/share">Share</Link>
-        </Button>
-        <span className="hidden max-w-40 truncate px-2 text-sm text-muted-foreground md:inline">
-          {name}
-        </span>
-        <LogoutButton />
+        <div className="hidden sm:flex items-center gap-2">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/dashboard">Dashboard</Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/share">Share</Link>
+          </Button>
+          <span className="hidden max-w-40 truncate px-2 text-sm text-muted-foreground md:inline">
+            {name}
+          </span>
+          <LogoutButton />
+        </div>
         <ThemeSwitcher />
+        {/* Phones get a menu instead of the inline links (#21) */}
+        <div className="sm:hidden">
+          <MobileNavMenu name={name} />
+        </div>
       </div>
     </>
   );
