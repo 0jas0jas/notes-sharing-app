@@ -206,4 +206,4 @@ The final submission needs a separate **README.txt** with:
 - [ ] A table with each teammate's name, student ID and the code they worked on
 - [ ] A description of the 30% not coded by us (from `THIRD_PARTY.md`)
 
-Deadlines: demo **Dec 2–4** (+3 bonus if before Dec 2), code on myCourses by **Dec 7** (+2 bonus if before Dec 4). **Each person submits.**
+Deadlines: demo **Dec 2–4** (+3 bonus if before Dec 2), code on myCourses by **Dec 7** (+2 bonus if before Dec 4). **Each person submits.** 
