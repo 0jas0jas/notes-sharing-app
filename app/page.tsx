@@ -1,3 +1,4 @@
+// Authors: Grace Liu & Eric Li
 "use client";
 
 import Link from "next/link";
