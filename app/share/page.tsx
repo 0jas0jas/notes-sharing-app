@@ -36,10 +36,10 @@ export default function SharePage() {
                     aria-labelledby = "share-guidance"
                     className = "min-w-0 border-t pt-6 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0"
                 >
-                    <h2 id = "share-guidance" className = "text-lg font-semibold">
+                    <h2 id = "share-guidance" className = "text-xl font-semibold">
                         Before you share
                     </h2>
-                    <ol className = "mt-4 list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
+                    <ol className = "mt-4 list-decimal space-y-2 pl-5 text-base text-muted-foreground">
                         <li>
                             Upload the file to your own Google Drive.
                         </li>
