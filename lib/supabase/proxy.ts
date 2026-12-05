@@ -62,8 +62,20 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  //Logged in users get autoredirected to the dashboard if trying to access the auth pages
-  if (user && pathname.startsWith("/auth")) {
+  //Logged in users get autoredirected to the dashboard if trying to access the auth pages,
+  //except the email-link pages: /auth/confirm (a logged-in user may open a link from email),
+  ///auth/update-password (a password reset logs you in first, then sends you there)
+  //and /auth/error (so a failed link shows why instead of silently landing on the dashboard)
+  const authPagesForLoggedIn = [
+    "/auth/confirm",
+    "/auth/update-password",
+    "/auth/error",
+  ];
+  if (
+    user &&
+    pathname.startsWith("/auth") &&
+    !authPagesForLoggedIn.includes(pathname)
+  ) {
     const url = request.nextUrl.clone();
     url.pathname = "/dashboard";
     return NextResponse.redirect(url);
